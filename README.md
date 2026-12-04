@@ -2,6 +2,8 @@
 
 [![CMake](https://github.com/stillwater-sc/mp-ir/actions/workflows/cmake.yml/badge.svg)](https://github.com/stillwater-sc/mp-ir/actions/workflows/cmake.yml)
 
+Documentation: https://stillwater-sc.github.io/mp-ir/
+
 **Mixed-precision iterative refinement.** mp-ir composes two header-only
 libraries — [MTL5](https://github.com/stillwater-sc/mtl5) for linear algebra and
 [Universal](https://github.com/stillwater-sc/universal) for parameterized number
