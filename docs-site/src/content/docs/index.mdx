@@ -1,0 +1,69 @@
+---
+title: Mixed-Precision Iterative Refinement
+description: Mixed-precision iterative refinement composing MTL5 linear algebra and Universal number systems
+template: splash
+hero:
+  tagline: "Factor a system in a low working precision, then recover accuracy by correcting the solution with a higher-precision residual."
+  actions:
+    - text: Get Started
+      link: /mp-ir/getting-started/installation/
+      icon: right-arrow
+      variant: primary
+    - text: View on GitHub
+      link: https://github.com/stillwater-sc/mp-ir
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## The Problem
+
+LU factorization is the expensive step of a dense direct solve. Running it in a
+low precision, such as half precision or a 16-bit posit, makes it cheaper, but
+the solution it produces carries that low precision's rounding error.
+
+## The Solution
+
+Iterative refinement recovers the accuracy. Factor $A$ once in the low
+**Working** precision, then repeatedly form the residual $r = b - Ax$ in a
+higher **Residual** precision, solve for a correction with the low-precision
+factors, and update $x$ in the higher precision (Higham, *Accuracy and
+Stability of Numerical Algorithms*, ch. 12).
+
+mp-ir composes two header-only libraries to study this:
+[MTL5](https://stillwater-sc.github.io/mtl5/) for linear algebra and
+[Universal](https://stillwater-sc.github.io/universal/) for parameterized
+number systems. MTL5 deliberately has **no dependency on Universal**: it is the
+general linear-algebra layer, and it already ships a Universal-free sparse
+`iterative_refine` core. mp-ir is the integration layer where MTL5's dense LU
+and Universal's number types meet, and the mixed-precision *experiments* live
+here.
+
+<CardGrid>
+  <Card title="Reusable core in MTL5" icon="setting">
+    `sw::mp_ir` re-exports MTL5's Universal-free `mtl::lu_iterative_refine`
+    and `mtl::normwise_backward_error`. mp-ir supplies the number systems and
+    the experiments.
+  </Card>
+  <Card title="Universal Number Types" icon="puzzle">
+    Use `cfloat`, `posit` or any other Universal type as the Working
+    precision of the factorization.
+  </Card>
+  <Card title="Exact-quire residuals" icon="approve-check">
+    Pass Universal's `quire<T>` as the MTL5 accumulator directly; MTL5's
+    `accumulator_traits` finds it by argument-dependent lookup, so neither
+    library includes the other.
+  </Card>
+  <Card title="Squeeze strategies" icon="random">
+    Round-and-replace, scale-and-round and two-sided scale-and-round map a
+    matrix into the low precision's range before it is factored.
+  </Card>
+</CardGrid>
+
+## Repository at a Glance
+
+| Category | What it provides |
+|----------|-----------------|
+| **dense_lu** | LU factor + refine: the `lu_ir_precision` study, the migrated `luir` driver, and the `lu_ir_benchmark` timing benchmark |
+| **scaling** | Round-and-replace / scale-and-round squeeze strategies, with a low-precision sweep study each |
+| **sparse** | Sparse direct factor + refine, driving MTL5's core (planned, see the [roadmap](/mp-ir/roadmap/)) |
