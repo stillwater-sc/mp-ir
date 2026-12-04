@@ -38,10 +38,16 @@ target_include_directories(${PROJECT_NAME} INTERFACE
 #   -DFETCHCONTENT_SOURCE_DIR_MTL5=/path/to/mtl5
 include(FetchContent)
 
+# Whether each dependency came from an installed package, for the
+# find_dependency() calls in cmake/mp_irConfig.cmake.in.
+set(MPIR_DEPENDS_ON_UNIVERSAL_PACKAGE FALSE)
+set(MPIR_DEPENDS_ON_MTL5_PACKAGE FALSE)
+
 # Universal number arithmetic library (header-only)
 find_package(universal CONFIG QUIET)
 if(universal_FOUND)
 	target_link_libraries(${PROJECT_NAME} INTERFACE universal::universal)
+	set(MPIR_DEPENDS_ON_UNIVERSAL_PACKAGE TRUE)
 	message(STATUS "Found Universal via find_package")
 else()
 	message(STATUS "Universal not found via find_package, fetching headers from GitHub")
@@ -67,6 +73,7 @@ endif()
 find_package(MTL5 CONFIG QUIET)
 if(MTL5_FOUND)
 	target_link_libraries(${PROJECT_NAME} INTERFACE MTL5::mtl5)
+	set(MPIR_DEPENDS_ON_MTL5_PACKAGE TRUE)
 	message(STATUS "Found MTL5 via find_package")
 else()
 	message(STATUS "MTL5 not found via find_package, fetching headers from GitHub")
