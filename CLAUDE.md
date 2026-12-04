@@ -46,6 +46,40 @@ cmake -B build -DFETCHCONTENT_SOURCE_DIR_MTL5=../mtl5 \
   register with `mpir_add_test`.
 - `docs/roadmap.md` — milestones and the Universal->mp-ir migration plan.
 
+### Documentation Site Architecture
+
+The docs site (`docs-site/`) is an Astro/Starlight site deployed to GitHub Pages
+at https://stillwater-sc.github.io/mp-ir/.
+
+**CRITICAL RULE: `docs-site/src/content/docs/` is 100% GENERATED — NEVER write or edit files there.**
+
+All documentation content lives in `docs/`:
+
+- `docs/site/` — Starlight-specific MDX pages (the splash landing page, etc.)
+- `docs/getting-started/` — Installation, quick start
+- `docs/roadmap.md` — milestones (published as the Roadmap page)
+- `docs/img/` — Images, if any (copied to `docs-site/public/img/`)
+
+The build pipeline (`npm run build` in `docs-site/`):
+1. `sync-content.mjs` wipes `src/content/docs/` and `public/img/` entirely
+2. Copies `docs/site/*.mdx` verbatim (already have frontmatter; an `editUrl` is added)
+3. Transforms `docs/**/*.md` → adds YAML frontmatter from the H1 (title + `editUrl`),
+   rewrites `.md` links to site URLs and `../img/` paths to `/mp-ir/img/`
+4. Copies `docs/img/` → `public/img/`
+5. Astro builds the static site from the generated content
+
+`docs-site/public/favicon.svg` is tracked and is not touched by the sync.
+
+To add a new doc page:
+1. Write the `.md` file in `docs/<category>/` (pure markdown, H1 heading, no frontmatter needed)
+2. Add the mapping to `FILE_MAP` in `docs-site/sync-content.mjs`
+3. If it's a new sidebar section, add to `sidebar` in `docs-site/astro.config.mjs`
+
+```bash
+# Preview locally
+cd docs-site && npm install && npm run dev
+```
+
 ## Conventions
 
 - C++20, header-only. Match the sister repos (mtl5, mp-iterative) for style and

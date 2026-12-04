@@ -47,7 +47,7 @@ problems as the originals (currently they use MTL5's generators).
 
 - Precision of the residual vs the factorization: how low can the working
   precision go before refinement stalls, per condition number.
-- Quire (exact dot product) accumulation of the residual r = b - A x via the
+- Quire (exact dot product) accumulation of the residual $r = b - Ax$ via the
   `accumulator_traits` bridge, vs naive / fma residuals.
 - Sparse direct factor + refinement: drive MTL5's Universal-free
   `sparse/iterative_refine.hpp` with Universal working/residual precisions
