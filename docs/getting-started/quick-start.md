@@ -1,7 +1,4 @@
----
-title: Quick Start
-description: Solve a linear system with LU iterative refinement in a Universal working precision
----
+# Quick Start
 
 This guide walks through the core workflow: build a system in a high
 precision, factor it in a low Working precision, and refine the solution with
@@ -117,4 +114,4 @@ their first two optional arguments:
   (Higham, Theorem 7.1).
 - Precondition a hard matrix for the low precision with the squeeze strategies
   in `<sw/mp_ir/squeeze.hpp>`.
-- See the [roadmap](/mp-ir/roadmap/) for the planned mixed-precision studies.
+- See the [roadmap](../roadmap.md) for the planned mixed-precision studies.
